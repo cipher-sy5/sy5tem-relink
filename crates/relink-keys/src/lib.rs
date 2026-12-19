@@ -118,7 +118,7 @@ pub enum Action {
 
 /// XKB key names offered for a key action, besides letters and digits.
 pub const NAMED_KEYS: &[&str] = &[
-    "Return", "Escape", "BackSpace", "Tab", "space", "Delete", "Up", "Down", "Left", "Right", "Home", "End",
+    "Return", "Escape", "BackSpace", "Tab", "space", "slash", "Delete", "Up", "Down", "Left", "Right", "Home", "End",
     "Page_Up", "Page_Down", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
 ];
 
@@ -313,6 +313,12 @@ mod tests {
         keymap.save(&path).unwrap();
         assert_eq!(Keymap::load(&path).unwrap(), keymap);
         std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn named_keys_pass_validation() {
+        assert!(NAMED_KEYS.iter().all(|key| valid_key(key)));
+        assert!(NAMED_KEYS.contains(&"slash"), "opens the slash command menu of Claude Code and Codex");
     }
 
     #[test]
