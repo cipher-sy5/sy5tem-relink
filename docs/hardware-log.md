@@ -311,5 +311,5 @@ logged by relinkd (`key`, and `scan` = MSC_SCAN). Every key has its own code.
   list, also used by its keyboard dictation; revert with
   `hex vocabulary remove <term>`). The `/streams` path relinkd uses applies it:
   「把城市推上GitHub，再讓Claude和Codex看一下。」 — all three names right;
-  程式 → 城市 is a homophone the vocabulary does not cover. herdr and
-  Omarchy not yet heard.
+  程式 → 城市 was a homophone. Adding 程式 to the vocabulary fixed it:
+  「把程式推上 GitHub。」 herdr and Omarchy not yet heard.

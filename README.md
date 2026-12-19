@@ -15,7 +15,7 @@ The clipboard is restored afterwards.
   `hex model install qwen3_asr_1_7b --language zh` (2.2 GB). This is also the
   model Hex uses for its own keyboard dictation.
 - Recommended: teach Hex the English names you say, e.g.
-  `hex vocabulary add GitHub` (also Claude, Codex, herdr, Omarchy). Without
+  `hex vocabulary add GitHub` (also Claude, Codex, herdr, Omarchy, 程式). Without
   them Qwen3-ASR heard GitHub as 結合 and Claude as Cloud. This also helps
   Hex's own keyboard dictation.
 - Rust through mise (`omarchy install dev-env rust`); `mise.toml` pins the version
