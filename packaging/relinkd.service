@@ -1,0 +1,16 @@
+[Unit]
+Description=relinkd: Xiaomi RC003 push-to-talk dictation
+Documentation=file://%h/Projects/sy5tem-relink/docs/relinkd-design.md
+PartOf=graphical-session.target
+After=graphical-session.target bluetooth.target hex.service
+Wants=hex.service
+# relinkd exits when the remote disconnects (sleep); always come back.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/Projects/sy5tem-relink/target/release/relinkd run --device XX:XX:XX:XX:XX:XX
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

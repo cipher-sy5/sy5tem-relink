@@ -1,0 +1,8 @@
+# Build output
+/target/
+# Voice recordings from testing (personal audio)
+/recordings/
+# Upstream clones used for evaluation (atvv-linux is GPL; not part of relinkd)
+/third_party/
+# Machine-specific backups taken before changing this machine's settings
+/backups/
