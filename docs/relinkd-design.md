@@ -177,6 +177,15 @@ and language are constants in `main.rs`.
 - **M4 — portability** (install script done 2026-12-20): install on any
   Omarchy ≥ 4.6 machine (`portability.md` §5); not yet tried on another
   machine.
+- **M5 — mouse mode** (planned, after some daily use): TV toggles between
+  keyboard mode (today's map) and mouse mode, where the arrows move the
+  pointer (accelerating while held) and OK left-clicks; Voice, Back, Home
+  and Vol± keep their actions. Moving works with `hl.dsp.cursor.move`;
+  Hyprland has no click dispatcher, so the likely route is the Wayland
+  `wlr-virtual-pointer` protocol from relinkd (no uinput, no root) — check
+  that Hyprland offers it first. To decide then: how the current mode is
+  shown (notification or OSD), right click and scrolling, pointer speed.
+  Menu and Power stay free until then.
 
 ## 8. Acceptance
 
