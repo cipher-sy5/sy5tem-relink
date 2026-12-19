@@ -187,6 +187,12 @@ and language are constants in `main.rs`.
   the file in one step. It follows Omarchy's palette and language when it
   starts (not live). The voice key stays fixed. The drawing is our own,
   laid out from Xiaomi's product photos; no Xiaomi artwork is used.
+- **Slash commands** (2026-12-20): Menu sends `slash` (the owner's key map,
+  not a default). With an empty input, `/` opens the slash command menu of
+  Claude Code and Codex; the arrows and OK pick and run a command, Home
+  (Escape) cancels. Verified by the owner in both. Possible next step if
+  some commands are used often: an action that sends text to the focused
+  herdr agent (`herdr agent prompt`), one command per key.
 - **M5 — mouse mode** (planned, after some daily use): TV toggles between
   keyboard mode (today's map) and mouse mode, where the arrows move the
   pointer (accelerating while held) and OK left-clicks; Voice, Back, Home
