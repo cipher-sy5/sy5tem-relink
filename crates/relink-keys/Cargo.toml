@@ -1,0 +1,12 @@
+[package]
+name = "relink-keys"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The remote's buttons and what each one does: the key map relinkd reads and relink-settings writes"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Remote Settings
+Name[zh_TW]=遙控器設定
+Comment=Choose what each button of the Xiaomi RC003 remote does
+Comment[zh_TW]=設定小米 RC003 遙控器每個按鍵的功能
+Exec=relink-settings
+Icon=relink-settings
+Terminal=false
+Categories=Settings;
+StartupWMClass=relink-settings

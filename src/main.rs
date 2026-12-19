@@ -24,7 +24,7 @@ use anyhow::{Context, Result, bail};
 use bluer::Address;
 use bluer::gatt::WriteOp;
 use bluer::gatt::remote::{Characteristic, CharacteristicWriteRequest};
-use evdev::{EventType, KeyCode};
+use evdev::EventType;
 
 use atvv::Control;
 
@@ -148,6 +148,7 @@ async fn listen(args: &Args, clock: Clock, save_dir: Option<&Path>, worker: Opti
     log!(clock, "sent GET_CAPS; hold the voice key to record (Ctrl-C to stop)");
 
     let mut keys = keys.into_event_stream()?;
+    let mut keymap = keys::Keys::new();
     let mut keepalive = tokio::time::interval_at(tokio::time::Instant::now() + KEEPALIVE, KEEPALIVE);
     let mut terminate = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
     let mut current: Option<Utterance> = None;
@@ -227,7 +228,9 @@ async fn listen(args: &Args, clock: Clock, save_dir: Option<&Path>, worker: Opti
                     let edge = if event.value() == 1 { "down" } else { "up" };
                     log!(clock, "key {} {edge}", event.code());
                 }
-                if let (Some(worker), Some(action)) = (worker, keys::action(KeyCode::new(event.code()), event.value())) {
+                if let Some(worker) = worker
+                    && let Some(action) = keymap.action(event.code(), event.value())
+                {
                     worker.send(Job::Key(action))?;
                 }
             }
@@ -268,7 +271,7 @@ fn report(clock: &Clock, u: &Utterance, save_dir: Option<&Path>) -> Result<()> {
 /// Work for the worker, in the order it happened.
 enum Job {
     Utterance(Done),
-    Key(keys::Action),
+    Key(relink_keys::Action),
 }
 
 /// A finished utterance on its way to the worker.
@@ -291,7 +294,7 @@ fn spawn_worker(clock: Clock) -> Result<(mpsc::Sender<Job>, std::thread::JoinHan
             let done = match job {
                 Job::Utterance(done) => done,
                 Job::Key(action) => {
-                    match keys::perform(action) {
+                    match keys::perform(&action) {
                         Ok(line) => log!(clock, "{line}"),
                         Err(error) => {
                             log!(clock, "{action:?} failed: {error:#}");
@@ -336,6 +339,9 @@ fn spawn_worker(clock: Clock) -> Result<(mpsc::Sender<Job>, std::thread::JoinHan
 /// A visible desktop notification (`urgency`: low, normal or critical);
 /// failures to notify are only logged.
 fn notify(urgency: &str, message: &str) {
+    if cfg!(test) {
+        return;
+    }
     let result = Command::new("omarchy")
         .args(["notification", "send", "--app-name", "relinkd", "-u", urgency, "Remote", message])
         .status();

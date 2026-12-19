@@ -37,6 +37,14 @@ Log: `journalctl --user -u relinkd -f`
 
 ## Keys
 
+Change what each button does in **Remote Settings** (`relink-settings`, in
+the app launcher): click a button on the picture, pick an action (nothing,
+press a key with modifiers, previous/next herdr agent, run a command), and
+save. relinkd uses the new map from the next press. The map lives in
+`~/.config/relink/keys.json`; a button it leaves out keeps its default.
+
+The defaults:
+
 | Key | Action |
 |---|---|
 | Voice | hold to talk, release to paste |
@@ -52,6 +60,8 @@ The remote sends one key at a time, so there are no key combinations.
 ## Documents
 
 - `docs/relinkd-design.md`: design and decisions
+- `crates/relink-keys`: the key map format, shared by relinkd and the settings app
+- `crates/relink-settings`: the settings app (iced)
 - `docs/hardware-log.md`: what was measured on the hardware, and how to revert
   each system change made during development
 - `docs/portability.md`: what relinkd depends on, and other desktops

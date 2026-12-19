@@ -22,10 +22,14 @@ fn dispatch(expression: &str) -> Result<()> {
     Ok(())
 }
 
-/// Presses and releases `key`, an XKB key name such as `Return`.
-pub fn send_key(key: &str) -> Result<()> {
+/// Presses and releases `key`, an XKB key name such as `Return`, with
+/// `mods` (Hyprland names such as `CTRL SHIFT`) held.
+pub fn send_key(key: &str, mods: &str) -> Result<()> {
+    // Both go into a Lua string literal.
+    anyhow::ensure!(relink_keys::valid_key(key), "{key:?} is not a key name");
+    anyhow::ensure!(mods.bytes().all(|b| b.is_ascii_uppercase() || b == b' '), "{mods:?} are not modifiers");
     for state in ["down", "up"] {
-        dispatch(&format!(r#"hl.dsp.send_key_state({{ mods = "", key = "{key}", state = "{state}" }})"#))?;
+        dispatch(&format!(r#"hl.dsp.send_key_state({{ mods = "{mods}", key = "{key}", state = "{state}" }})"#))?;
     }
     Ok(())
 }

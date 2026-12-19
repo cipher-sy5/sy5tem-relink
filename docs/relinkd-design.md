@@ -142,7 +142,8 @@ and language are constants in `main.rs`.
    Enter and Escape are sent with `hyprctl dispatch
    'hl.dsp.send_key_state(...)'`, the way Omarchy's universal clipboard
    bindings send them — still no uinput and no virtual keyboard. The remote
-   sends one key at a time (no chords). Final map (`src/keys.rs`):
+   sends one key at a time (no chords). Default map (editable since the
+   settings app, §7):
 
    | Key | Action |
    |---|---|
@@ -177,6 +178,15 @@ and language are constants in `main.rs`.
 - **M4 — portability** (install script done 2026-12-20): install on any
   Omarchy ≥ 4.6 machine (`portability.md` §5); not yet tried on another
   machine.
+- **Settings app** (done 2026-12-20): the key map moved to
+  `~/.config/relink/keys.json` (crate `relink-keys`, shared with relinkd,
+  which reloads the file when it changes and keeps the previous map if the
+  file is broken). `relink-settings` (iced 0.14) draws the remote, lets the
+  owner pick each button's action (nothing, key with modifiers,
+  previous/next herdr agent, `sh -c` command, repeat while held) and saves
+  the file in one step. It follows Omarchy's palette and language when it
+  starts (not live). The voice key stays fixed. The drawing is our own,
+  laid out from Xiaomi's product photos; no Xiaomi artwork is used.
 - **M5 — mouse mode** (planned, after some daily use): TV toggles between
   keyboard mode (today's map) and mouse mode, where the arrows move the
   pointer (accelerating while held) and OK left-clicks; Voice, Back, Home

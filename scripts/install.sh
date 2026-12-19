@@ -3,7 +3,8 @@
 #
 # Checks the prerequisites and stops with the command to run when one is
 # missing; it never installs Hex or changes Hex's model by itself. Then it
-# builds relinkd, installs it to ~/.local/bin, gives the paired remote's
+# builds relinkd and relink-settings, installs them to ~/.local/bin (with a
+# "Remote Settings" entry in the app launcher), gives the paired remote's
 # input node to the logged-in user (udev, needs sudo) and starts the
 # systemd user service. Run it again after pulling changes or pairing
 # another remote. scripts/uninstall.sh reverts it.
@@ -16,6 +17,9 @@ LANGUAGE=zh
 RULE=/etc/udev/rules.d/70-sy5tem-relink.rules
 UNIT=$HOME/.config/systemd/user/relinkd.service
 BIN=$HOME/.local/bin/relinkd
+SETTINGS=$HOME/.local/bin/relink-settings
+DESKTOP=$HOME/.local/share/applications/relink-settings.desktop
+ICON=$HOME/.local/share/icons/hicolor/scalable/apps/relink-settings.svg
 
 fail() {
   echo "relinkd install: $*" >&2
@@ -45,14 +49,19 @@ fi
 
 command -v mise >/dev/null || fail "mise is missing. Run: omarchy install dev-env rust"
 
-echo "Building relinkd..."
-mise exec -- cargo build --release --locked
+echo "Building relinkd and relink-settings..."
+mise exec -- cargo build --release --locked --workspace
 
 remotes=$(./target/release/relinkd find) ||
   fail "pair the remote first: put it in pairing mode, find it with omarchy bluetooth scan, then run: omarchy bluetooth pair <MAC>"
 
-echo "Installing $BIN..."
+echo "Installing $BIN and $SETTINGS..."
 install -Dm755 target/release/relinkd "$BIN"
+install -Dm755 target/release/relink-settings "$SETTINGS"
+install -Dm644 crates/relink-settings/share/relink-settings.svg "$ICON"
+# Launchers do not search ~/.local/bin, so name the binary in full.
+sed "s|^Exec=relink-settings$|Exec=$SETTINGS|" crates/relink-settings/share/relink-settings.desktop |
+  install -Dm644 /dev/stdin "$DESKTOP"
 
 rule="# relinkd (sy5tem-relink): the logged-in user may read and grab these remotes' keys.
 # Written by scripts/install.sh; removed by scripts/uninstall.sh."
@@ -79,4 +88,5 @@ systemctl --user enable relinkd.service
 systemctl --user restart relinkd.service
 
 echo "Done. Remote: $remotes. Hold the voice key to dictate."
+echo "Change what the other buttons do: Remote Settings in the app launcher (relink-settings)."
 echo "Log: journalctl --user -u relinkd -f"

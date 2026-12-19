@@ -1,19 +1,23 @@
 #!/bin/bash
-# Revert scripts/install.sh: stop and remove the service, the binary and the
-# udev rule. Hex, its model and the remote's pairing are left as they are.
+# Revert scripts/install.sh: stop and remove the service, the binaries, the
+# launcher entry and the udev rule. Hex, its model, the remote's pairing and
+# the key map (~/.config/relink/keys.json) are left as they are.
 
 set -euo pipefail
 
 RULE=/etc/udev/rules.d/70-sy5tem-relink.rules
 UNIT=$HOME/.config/systemd/user/relinkd.service
 BIN=$HOME/.local/bin/relinkd
+SETTINGS=$HOME/.local/bin/relink-settings
+DESKTOP=$HOME/.local/share/applications/relink-settings.desktop
+ICON=$HOME/.local/share/icons/hicolor/scalable/apps/relink-settings.svg
 
 if [[ -f $UNIT ]]; then
   systemctl --user disable --now relinkd.service
   rm "$UNIT"
   systemctl --user daemon-reload
 fi
-rm -f "$BIN"
+rm -f "$BIN" "$SETTINGS" "$DESKTOP" "$ICON"
 if [[ -f $RULE ]]; then
   echo "Removing $RULE (sudo)..."
   sudo rm "$RULE"

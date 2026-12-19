@@ -1,0 +1,11 @@
+[package]
+name = "relink-settings"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Choose what each button of the Xiaomi RC003 remote does (relinkd's key map)"
+
+[dependencies]
+iced = { version = "0.14", features = ["canvas"] }
+relink-keys = { path = "../relink-keys" }
