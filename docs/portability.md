@@ -77,6 +77,14 @@ clipboard 500 ms after its paste, the same delay relinkd uses.
 
 ## 5. Recommendation
 
+Status 2026-12-20 (M4): items 1–3 are done in a simpler form. There is no
+config file: relinkd finds the paired remote by its ATVV service, and the
+model and language stay constants (Hex must use them; `install.sh` checks).
+The udev rule is written per paired remote by `scripts/install.sh`, not
+matched by name (§3.2). The prerequisite check (item 4) lives in
+`install.sh`, not in relinkd. Item 5 is open. Tested only on this machine.
+
+
 Make relinkd install cleanly on **any Omarchy ≥ 4.6 machine** first; keep the
 other desktops as a later, optional backend.
 

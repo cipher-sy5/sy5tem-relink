@@ -29,8 +29,11 @@ use evdev::{EventType, KeyCode};
 use atvv::Control;
 
 const USAGE: &str = "usage:
-  relinkd run --device <bt-address> [--save <dir>]
-  relinkd capture --device <bt-address> --out <dir> [--grab]";
+  relinkd run [--device <bt-address>] [--save <dir>]
+  relinkd capture [--device <bt-address>] --out <dir> [--grab]
+  relinkd find        print the address of each paired remote with ATVV
+
+Without --device, relinkd uses the one paired remote that offers ATVV.";
 
 /// Hex must hold this model and language; a mismatch is reported, not worked around.
 const MODEL: &str = "qwen3_asr_1_7b";
@@ -41,11 +44,14 @@ enum Mode {
     Run { save: Option<PathBuf> },
     /// Only save WAVs.
     Capture { out: PathBuf },
+    /// Print paired remotes.
+    Find,
 }
 
 struct Args {
     mode: Mode,
-    device: Address,
+    /// `None`: the one paired remote with the ATVV service.
+    device: Option<Address>,
     grab: bool,
 }
 
@@ -61,11 +67,11 @@ fn parse_args() -> Result<Args> {
             _ => bail!(USAGE),
         }
     }
-    let device = device.context(USAGE)?;
     match command.as_deref() {
         // Running always grabs: the voice key's F5 must not reach the focused window.
         Some("run") => Ok(Args { mode: Mode::Run { save: dir }, device, grab: true }),
         Some("capture") => Ok(Args { mode: Mode::Capture { out: dir.context(USAGE)? }, device, grab }),
+        Some("find") => Ok(Args { mode: Mode::Find, device, grab }),
         _ => bail!(USAGE),
     }
 }
@@ -108,6 +114,7 @@ async fn main() -> Result<()> {
     let args = parse_args()?;
     let clock = Clock(Instant::now());
     let (save_dir, worker) = match &args.mode {
+        Mode::Find => return find().await,
         Mode::Capture { out } => (Some(out.clone()), None),
         Mode::Run { save } => (save.clone(), Some(spawn_worker(clock)?)),
     };
@@ -133,8 +140,8 @@ async fn main() -> Result<()> {
 
 /// Serves one connection of the remote until it drops or relinkd is stopped.
 async fn listen(args: &Args, clock: Clock, save_dir: Option<&Path>, worker: Option<&mpsc::Sender<Job>>) -> Result<()> {
-    let (tx, audio_char, control_char) = connect(&clock, args.device).await?;
-    let keys = open_keys(&clock, &args.device, args.grab).await?;
+    let (address, tx, audio_char, control_char) = connect(&clock, args.device).await?;
+    let keys = open_keys(&clock, &address, args.grab).await?;
     let control = control_char.notify_io().await.context("AcquireNotify on control")?;
     let audio = audio_char.notify_io().await.context("AcquireNotify on audio")?;
     write(&tx, &atvv::GET_CAPS).await?;
@@ -353,9 +360,57 @@ async fn write(tx: &Characteristic, data: &[u8]) -> Result<()> {
     tx.write_ext(data, &request).await.with_context(|| format!("write {data:02x?}"))
 }
 
-async fn connect(clock: &Clock, address: Address) -> Result<(Characteristic, Characteristic, Characteristic)> {
+/// `relinkd find`: one address per line; an error when there is none.
+async fn find() -> Result<()> {
+    let session = bluer::Session::new().await?;
+    let remotes = paired_remotes(&session.default_adapter().await?).await?;
+    if remotes.is_empty() {
+        bail!("no paired remote offers the ATVV service; pair the remote first");
+    }
+    for address in remotes {
+        println!("{address}");
+    }
+    Ok(())
+}
+
+/// Paired devices that offer the ATVV service, as BlueZ remembers them.
+async fn paired_remotes(adapter: &bluer::Adapter) -> Result<Vec<Address>> {
+    let mut found = Vec::new();
+    for address in adapter.device_addresses().await? {
+        let device = adapter.device(address)?;
+        if device.is_paired().await? && device.uuids().await?.is_some_and(|uuids| uuids.contains(&atvv::SERVICE)) {
+            found.push(address);
+        }
+    }
+    Ok(found)
+}
+
+/// The remote to use: the given one, or the one paired remote with ATVV
+/// (waiting until one is paired; several need `--device`).
+async fn pick_remote(clock: &Clock, adapter: &bluer::Adapter, given: Option<Address>) -> Result<Address> {
+    if let Some(address) = given {
+        return Ok(address);
+    }
+    let mut waited = 0u32;
+    loop {
+        match paired_remotes(adapter).await?.as_slice() {
+            [address] => return Ok(*address),
+            [] => {
+                if waited % 12 == 0 {
+                    log!(clock, "no paired remote with ATVV yet; pair it (omarchy bluetooth pair <MAC>)");
+                }
+                waited += 1;
+                tokio::time::sleep(Duration::from_secs(5)).await;
+            }
+            several => bail!("several paired remotes offer ATVV ({several:?}); pass --device"),
+        }
+    }
+}
+
+async fn connect(clock: &Clock, given: Option<Address>) -> Result<(Address, Characteristic, Characteristic, Characteristic)> {
     let session = bluer::Session::new().await?;
     let adapter = session.default_adapter().await?;
+    let address = pick_remote(clock, &adapter, given).await?;
     let device = adapter.device(address)?;
     let mut waited = 0u32;
     while !(device.is_connected().await? && device.is_services_resolved().await?) {
@@ -380,6 +435,7 @@ async fn connect(clock: &Clock, address: Address) -> Result<(Characteristic, Cha
         }
         log!(clock, "connected to {address}; ATVV service found");
         return Ok((
+            address,
             tx.context("ATVV TX characteristic missing")?,
             audio.context("ATVV audio characteristic missing")?,
             control.context("ATVV control characteristic missing")?,

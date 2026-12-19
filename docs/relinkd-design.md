@@ -1,8 +1,8 @@
 # relinkd — design (2026-12-19, updated 2026-12-20)
 
 Status: approved 2026-12-19 (decisions in §6). M3a–M3d implemented and
-tested on this machine (`hardware-log.md`); portability is next (M4,
-`portability.md`).
+tested on this machine (`hardware-log.md`); M4 install script done
+(`README.md`, `portability.md`).
 
 ## 1. Goal
 
@@ -108,11 +108,12 @@ Done 2026-12-19 (M3c). Removed the Milestone 2 plumbing:
 - the local patch in `third_party/atvv-linux` becomes unused; offer it upstream
   separately if wanted
 
-relinkd itself installs only a user unit `~/.config/systemd/user/relinkd.service`
-(a copy of `packaging/relinkd.service`). There is no config file yet: the
-remote's address is the unit's `--device` argument, and the Hex model and
-language are constants in `main.rs`. A config file is part of M4
-(`portability.md` §5).
+relinkd itself installs, through `scripts/install.sh`, a user unit
+`~/.config/systemd/user/relinkd.service` (a copy of
+`packaging/relinkd.service`), the binary `~/.local/bin/relinkd`, and the
+udev rule for the paired remote. There is no config file: relinkd finds the
+one paired remote that offers ATVV (`--device` overrides), and the Hex model
+and language are constants in `main.rs`.
 
 ## 6. Decisions needed from the owner
 
@@ -173,8 +174,9 @@ language are constants in `main.rs`. A config file is part of M4
   reconnect after a dropped link and after suspend, notifications; retire
   atvvd per §5.
 - **M3d — keys** (done 2026-12-20): key → action map per decision 2.
-- **M4 — portability**: install on any Omarchy ≥ 4.6 machine
-  (`portability.md` §5).
+- **M4 — portability** (install script done 2026-12-20): install on any
+  Omarchy ≥ 4.6 machine (`portability.md` §5); not yet tried on another
+  machine.
 
 ## 8. Acceptance
 

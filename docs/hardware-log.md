@@ -51,7 +51,7 @@ System changes (all user-level, all reversible):
 | ~~`~/.config/systemd/user/hex.service.d/relink-mic.conf`: `PIPEWIRE_NODE=atvv-miremote-rc003`~~ (removed 2026-12-19, M3c) | — |
 | `/etc/udev/rules.d/70-sy5tem-relink.rules` (root, via pkexec): `ATTRS{uniq}=="xx:xx:xx:xx:xx:xx"` → `TAG+="uaccess"`, so atvvd can grab the remote's evdev node (upstream rule matches VID/PID, which is 0000:0000 here) | delete it, `udevadm control --reload`, reconnect the remote |
 | ~~`~/.config/atvv/daemon.toml`: `vinput = "off"`, `trigger_key = "none"`, `allow_exec = true`, `[recording] press/release = exec:omarchy dictation start/stop`~~ (removed 2026-12-19, M3c) | — |
-| `~/.config/systemd/user/relinkd.service` (copy of `packaging/relinkd.service`), enabled (M3c) | `systemctl --user disable --now relinkd.service`, delete the file, `systemctl --user daemon-reload` |
+| `~/.config/systemd/user/relinkd.service`, `~/.local/bin/relinkd`, and the udev rule above rewritten for the paired remote — all by `scripts/install.sh` (M4, 2026-12-20) | `scripts/uninstall.sh` |
 
 Hex settings before the change: `backups/hex-settings.before.json`.
 
@@ -275,3 +275,18 @@ logged by relinkd (`key`, and `scan` = MSC_SCAN). Every key has its own code.
 - Vol+ / Vol− swapped to previous / next agent (Vol− walks down herdr's list).
 - Home became Escape and Menu was left free; the jump to the next
   `blocked`/`done` agent was removed (Vol± already switch agents).
+
+## M4 — install script (2026-12-20)
+
+- `relinkd run` without `--device` picks the one paired BlueZ device whose
+  UUIDs include the ATVV service; `relinkd find` prints them. The unit no
+  longer names an address or the build directory.
+- A name- or VID/PID-based udev rule was dropped: `udevadm info -a` does not
+  show the non-ASCII `name` attribute, so a name match could not be checked,
+  and the VID/PID varies between connections. `scripts/install.sh` writes
+  the `uniq` rule for each paired remote instead.
+- The owner ran `scripts/install.sh` (01:54): binary in `~/.local/bin`
+  (identical to the build), unit enabled, rule rewritten (same match line),
+  node ACL `user:<user>:rw-`. relinkd found `XX:XX:XX:XX:XX:XX` by itself
+  and connected in 32 ms; the next utterance was transcribed and pasted
+  378 ms after release.
