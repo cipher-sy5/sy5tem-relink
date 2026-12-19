@@ -14,6 +14,10 @@ The clipboard is restored afterwards.
   `omarchy install dictation hex`, then
   `hex model install qwen3_asr_1_7b --language zh` (2.2 GB). This is also the
   model Hex uses for its own keyboard dictation.
+- Recommended: teach Hex the English names you say, e.g.
+  `hex vocabulary add GitHub` (also Claude, Codex, herdr, Omarchy). Without
+  them Qwen3-ASR heard GitHub as 結合 and Claude as Cloud. This also helps
+  Hex's own keyboard dictation.
 - Rust through mise (`omarchy install dev-env rust`); `mise.toml` pins the version
 - The remote paired: put it in pairing mode, find it with
   `omarchy bluetooth scan`, then `omarchy bluetooth pair <MAC>` (pairs, trusts

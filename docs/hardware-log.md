@@ -302,3 +302,14 @@ logged by relinkd (`key`, and `scan` = MSC_SCAN). Every key has its own code.
 - `hex.service` stopped: the next utterance logged "Hex is not running
   (local-api.json missing)" and showed a critical notification; nothing was
   pasted and relinkd kept running. Hex was started again afterwards.
+
+## Hex vocabulary (2026-12-20)
+
+- Before: 「GitHub」 came out as 結合 / 結核 / 幾盒, Claude as Cloud, Codex as
+  Codeless.
+- `hex vocabulary add` GitHub, Claude, Codex, herdr, Omarchy (Hex's global
+  list, also used by its keyboard dictation; revert with
+  `hex vocabulary remove <term>`). The `/streams` path relinkd uses applies it:
+  「把城市推上GitHub，再讓Claude和Codex看一下。」 — all three names right;
+  程式 → 城市 is a homophone the vocabulary does not cover. herdr and
+  Omarchy not yet heard.
