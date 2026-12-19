@@ -114,6 +114,9 @@ pub enum Action {
     NextAgent,
     /// Run with `sh -c`.
     Command { command: String },
+    /// Switch between keyboard mode and mouse mode, where the arrows move the
+    /// pointer, OK and Back click left and right, and Volume ± scroll.
+    MouseMode,
 }
 
 /// XKB key names offered for a key action, besides letters and digits.
@@ -175,7 +178,7 @@ impl Default for Keymap {
             (Button::Menu, Binding::new(Action::None, false)),
             (Button::VolumeUp, Binding::new(Action::PreviousAgent, false)),
             (Button::VolumeDown, Binding::new(Action::NextAgent, false)),
-            (Button::Tv, Binding::new(Action::None, false)),
+            (Button::Tv, Binding::new(Action::MouseMode, false)),
         ]);
         Keymap { bindings }
     }

@@ -113,6 +113,7 @@ impl Settings {
                     Kind::PreviousAgent => Action::PreviousAgent,
                     Kind::NextAgent => Action::NextAgent,
                     Kind::Command => Action::Command { command: String::new() },
+                    Kind::MouseMode => Action::MouseMode,
                 };
                 if !matches!(kind, Kind::Key) {
                     self.draft.repeat = false;
@@ -259,9 +260,10 @@ impl Settings {
                     .align_y(Alignment::Center),
                 );
             }
+            Action::MouseMode => editor = editor.push(text(s.mouse_layer())),
             _ => {}
         }
-        if self.draft.action != Action::None {
+        if !matches!(self.draft.action, Action::None | Action::MouseMode) {
             editor = editor.push(checkbox(self.draft.repeat).label(s.repeat()).on_toggle(Message::Repeat));
         }
         if let Some(invalid) = &self.invalid {

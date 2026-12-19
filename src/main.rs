@@ -12,6 +12,7 @@ mod herdr;
 mod hex;
 mod keys;
 mod paste;
+mod pointer;
 mod wav;
 
 use std::path::{Path, PathBuf};
@@ -122,7 +123,10 @@ async fn main() -> Result<()> {
         std::fs::create_dir_all(dir)?;
     }
 
-    let result = listen(&args, clock, save_dir.as_deref(), worker.as_ref().map(|(sender, _)| sender)).await;
+    let pointer = worker.is_some().then(|| pointer::spawn(clock));
+    let result = listen(&args, clock, save_dir.as_deref(), worker.as_ref().map(|(sender, _)| sender), pointer.as_ref()).await;
+    // Ends the pointer thread: no arrow left moving while the worker finishes.
+    drop(pointer);
     // Paste what is already recorded before exiting, even when the link dropped.
     if let Some((sender, handle)) = worker {
         drop(sender);
@@ -139,7 +143,13 @@ async fn main() -> Result<()> {
 }
 
 /// Serves one connection of the remote until it drops or relinkd is stopped.
-async fn listen(args: &Args, clock: Clock, save_dir: Option<&Path>, worker: Option<&mpsc::Sender<Job>>) -> Result<()> {
+async fn listen(
+    args: &Args,
+    clock: Clock,
+    save_dir: Option<&Path>,
+    worker: Option<&mpsc::Sender<Job>>,
+    pointer: Option<&mpsc::Sender<pointer::Command>>,
+) -> Result<()> {
     let (address, tx, audio_char, control_char) = connect(&clock, args.device).await?;
     let keys = open_keys(&clock, &address, args.grab).await?;
     let control = control_char.notify_io().await.context("AcquireNotify on control")?;
@@ -228,10 +238,20 @@ async fn listen(args: &Args, clock: Clock, save_dir: Option<&Path>, worker: Opti
                     let edge = if event.value() == 1 { "down" } else { "up" };
                     log!(clock, "key {} {edge}", event.code());
                 }
-                if let Some(worker) = worker
-                    && let Some(action) = keymap.action(event.code(), event.value())
+                if let (Some(worker), Some(pointer)) = (worker, pointer)
+                    && let Some(effect) = keymap.effect(event.code(), event.value())
                 {
-                    worker.send(Job::Key(action))?;
+                    match effect {
+                        keys::Effect::Action(action) => worker.send(Job::Key(action))?,
+                        keys::Effect::Pointer(command) => pointer.send(command)?,
+                        keys::Effect::MouseMode(on) => {
+                            if !on {
+                                pointer.send(pointer::Command::Reset)?;
+                            }
+                            log!(clock, "mouse mode {}", if on { "on" } else { "off" });
+                            desktop::show_mode(on);
+                        }
+                    }
                 }
             }
             _ = keepalive.tick() => {

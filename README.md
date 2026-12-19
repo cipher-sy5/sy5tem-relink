@@ -43,8 +43,8 @@ Log: `journalctl --user -u relinkd -f`
 
 Change what each button does in **Remote Settings** (`relink-settings`, in
 the app launcher): click a button on the picture, pick an action (nothing,
-press a key with modifiers, previous/next herdr agent, run a command), and
-save. relinkd uses the new map from the next press. The map lives in
+press a key with modifiers, previous/next herdr agent, run a command, switch
+mouse mode), and save. relinkd uses the new map from the next press. The map lives in
 `~/.config/relink/keys.json`; a button it leaves out keeps its default.
 
 The defaults:
@@ -57,7 +57,17 @@ The defaults:
 | OK | Enter |
 | Up / Down / Left / Right | arrow keys (repeat) |
 | Vol+ / Vol− | previous / next herdr agent |
-| Menu, Power, TV | nothing |
+| TV | switch between keyboard mode and mouse mode |
+| Menu, Power | nothing |
+
+In mouse mode these buttons drive the pointer; the others keep their action:
+
+| Key | Mouse mode |
+|---|---|
+| Up / Down / Left / Right | move the pointer, faster the longer it is held |
+| OK | left click |
+| Back | right click |
+| Vol+ / Vol− | scroll up / down (repeats) |
 
 The remote sends one key at a time, so there are no key combinations.
 

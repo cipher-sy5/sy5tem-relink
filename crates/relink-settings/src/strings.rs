@@ -68,6 +68,12 @@ impl Strings {
             self.pick("relinkd is not running", "relinkd 沒有在執行")
         }
     }
+    pub fn mouse_layer(self) -> &'static str {
+        self.pick(
+            "In mouse mode the arrows move the pointer, OK clicks, Back right-clicks and Volume ± scroll; the other buttons keep their actions.",
+            "滑鼠模式下，方向鍵移動游標，OK 是左鍵、返回是右鍵，音量 ± 捲動；其他按鍵維持原本的功能。",
+        )
+    }
     pub fn broken_file(self) -> &'static str {
         self.pick(
             "The key map file could not be read; saving replaces it:",
@@ -100,6 +106,7 @@ impl Strings {
             Kind::PreviousAgent => self.pick("Previous herdr agent", "上一個 herdr agent"),
             Kind::NextAgent => self.pick("Next herdr agent", "下一個 herdr agent"),
             Kind::Command => self.pick("Run a command", "執行指令"),
+            Kind::MouseMode => self.pick("Switch mouse mode", "切換滑鼠模式"),
         }
     }
 
@@ -128,10 +135,12 @@ pub enum Kind {
     PreviousAgent,
     NextAgent,
     Command,
+    MouseMode,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [Kind::None, Kind::Key, Kind::PreviousAgent, Kind::NextAgent, Kind::Command];
+    pub const ALL: [Kind; 6] =
+        [Kind::None, Kind::Key, Kind::PreviousAgent, Kind::NextAgent, Kind::Command, Kind::MouseMode];
 
     pub fn of(action: &Action) -> Kind {
         match action {
@@ -140,6 +149,7 @@ impl Kind {
             Action::PreviousAgent => Kind::PreviousAgent,
             Action::NextAgent => Kind::NextAgent,
             Action::Command { .. } => Kind::Command,
+            Action::MouseMode => Kind::MouseMode,
         }
     }
 }

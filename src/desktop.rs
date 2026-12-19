@@ -81,3 +81,17 @@ fn hyprctl_json(args: &[&str]) -> Result<serde_json::Value> {
     }
     serde_json::from_slice(&output.stdout).with_context(|| format!("parse hyprctl {}", args.join(" ")))
 }
+
+/// Shows the mode on the Omarchy OSD, as the volume keys show the volume;
+/// does not wait for it.
+pub fn show_mode(mouse: bool) {
+    // 󰍽 is a Nerd Font mouse; `keyboard` is one of the OSD's own icons.
+    let (icon, message) = if mouse { ("󰍽", "Mouse mode") } else { ("keyboard", "Keyboard mode") };
+    std::thread::spawn(move || {
+        match Command::new("omarchy").args(["osd", "-i", icon, "-m", message]).status() {
+            Ok(status) if !status.success() => eprintln!("omarchy osd: {status}"),
+            Err(error) => eprintln!("omarchy osd: {error}"),
+            Ok(_) => {}
+        }
+    });
+}

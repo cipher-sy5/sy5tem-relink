@@ -153,7 +153,8 @@ and language are constants in `main.rs`.
    | OK | Return |
    | Up / Down / Left / Right | arrow keys (repeat) |
    | Vol+ / Vol− | previous / next herdr agent (`herdr agent focus`), herdr's window raised |
-   | Menu, Power, TV | nothing (free) |
+   | TV | switch mouse mode (M5) |
+   | Menu, Power | nothing (free) |
 3. Recognition stays on Hex's `/streams`; relinkd notifies when Hex is down.
 4. **The clipboard is restored after each paste.**
    `omarchy-clipboard-paste-text` copies with `wl-copy`, waits 150 ms and
@@ -193,15 +194,16 @@ and language are constants in `main.rs`.
   (Escape) cancels. Verified by the owner in both. Possible next step if
   some commands are used often: an action that sends text to the focused
   herdr agent (`herdr agent prompt`), one command per key.
-- **M5 — mouse mode** (planned, after some daily use): TV toggles between
-  keyboard mode (today's map) and mouse mode, where the arrows move the
-  pointer (accelerating while held) and OK left-clicks; Voice, Back, Home
-  and Vol± keep their actions. Moving works with `hl.dsp.cursor.move`;
-  Hyprland has no click dispatcher, so the likely route is the Wayland
-  `wlr-virtual-pointer` protocol from relinkd (no uinput, no root) — check
-  that Hyprland offers it first. To decide then: how the current mode is
-  shown (notification or OSD), right click and scrolling, pointer speed.
-  Menu and Power stay free until then.
+- **M5 — mouse mode** (done 2026-12-20): the `mouse_mode` action, on TV by
+  default, switches between keyboard mode (the key map) and mouse mode. There
+  the arrows move the pointer, OK clicks left, Back clicks right and Vol±
+  scroll; this layer is fixed (`src/keys.rs`), and every other button keeps
+  its action. relinkd starts in keyboard mode, also after a reconnect.
+  - `src/pointer.rs` drives a Wayland `wlr-virtual-pointer` on its own thread,
+    so the pointer does not wait behind a paste. No uinput, no root.
+  - Speed: 100 px/s at the press, rising to 1600 px/s after 1.5 s.
+  - The Omarchy OSD shows the new mode at each switch; nothing shows it in
+    between.
 
 ## 8. Acceptance
 

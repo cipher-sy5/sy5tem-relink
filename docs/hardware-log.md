@@ -313,3 +313,11 @@ logged by relinkd (`key`, and `scan` = MSC_SCAN). Every key has its own code.
   「把城市推上GitHub，再讓Claude和Codex看一下。」 — all three names right;
   程式 → 城市 was a homophone. Adding 程式 to the vocabulary fixed it:
   「把程式推上 GitHub。」 herdr and Omarchy not yet heard.
+
+## M5 mouse mode (2026-12-20)
+
+- Hyprland 0.57.2 accepts a `wlr-virtual-pointer`: a 40, 40 px motion moved
+  `hyprctl cursorpos` by exactly 40, 40 and back (no extra acceleration).
+- The owner tried it on the remote and reported no problems. The log has one
+  mouse mode session of 85 s without pointer errors. It has no dictation
+  during that session, so dictating in mouse mode is not confirmed.
