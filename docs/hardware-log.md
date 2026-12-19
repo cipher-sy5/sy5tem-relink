@@ -290,3 +290,15 @@ logged by relinkd (`key`, and `scan` = MSC_SCAN). Every key has its own code.
   node ACL `user:<user>:rw-`. relinkd found `XX:XX:XX:XX:XX:XX` by itself
   and connected in 32 ms; the next utterance was transcribed and pasted
   378 ms after release.
+
+## Long holds and Hex stopped (2026-12-20 01:56–02:03)
+
+- Hold of 14.0 s without speaking: `MIC_EXTEND` at 10 s, 927 frames
+  (13.9 s), released normally; Hex skipped it as no speech
+  (`skipped a whole-clip run with no speech`), nothing pasted. Correct.
+- Hold of 23.7 s counting 一 to 三十: `MIC_EXTEND` at 10 s and 20 s, 1573
+  frames (23.6 s), `AUDIO_STOP 00 02` on release; transcribed in full
+  (二十一… written 二一…) 1.08 s after release, pasted at 1.26 s.
+- `hex.service` stopped: the next utterance logged "Hex is not running
+  (local-api.json missing)" and showed a critical notification; nothing was
+  pasted and relinkd kept running. Hex was started again afterwards.

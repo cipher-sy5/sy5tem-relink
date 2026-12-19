@@ -191,7 +191,8 @@ and language are constants in `main.rs`.
 Status 2026-12-20: met except as noted. M3b ran 4 quick pairs, not 10 (all
 correct). The remote did not drop its link while idle (~48 h); after a
 forced disconnect and after laptop suspend, systemd restarted relinkd and
-the next press worked. Not yet tested: Hex stopped.
+the next press worked. Hex stopped (2026-12-20): a critical notification,
+nothing pasted, relinkd kept running and worked again once Hex was back.
 
 ## 9. Open questions
 
@@ -199,7 +200,10 @@ Answered by M3a (see `hardware-log.md`): the grab does not affect session
 length; no frames arrive after `AUDIO_STOP`; the first frame may arrive just
 before `AUDIO_START` and is now prepended.
 
-- Is `MIC_EXTEND` needed in hold-to-talk mode? Test a hold longer than 10 s.
+- `MIC_EXTEND` in hold-to-talk mode (2026-12-20): with it sent every 10 s,
+  holds of 14 s and 23.7 s stayed open until release (`AUDIO_STOP 00 02`)
+  with every frame received. Whether the remote would time out without it
+  was not tested.
 - Start-of-session click (first ~30 ms near full scale on some presses): trim
   it if it ever hurts recognition.
 - CAPS reply codec mask varied between connections (0x03 on 2026-12-18,
